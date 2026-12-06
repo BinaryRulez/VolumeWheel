@@ -1,0 +1,127 @@
+name: Build
+
+# Every push and pull request: build, unit tests, install/start/uninstall smoke test.
+# On main, when <Version> in Directory.Build.props has no release yet: publish the release,
+# then check that the one-line PowerShell install works with it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (dotnet msbuild src/VolumeWheel/VolumeWheel.csproj -getProperty:Version).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version '$version' in Directory.Build.props" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version"
+
+      - name: Build
+        run: dotnet build VolumeWheel.sln --configuration Release
+
+      - name: Unit tests
+        run: dotnet test VolumeWheel.sln --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Smoke test (install, start, uninstall)
+        shell: pwsh
+        run: ./build/smoke-test.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -ExpectedVersion ${{ steps.version.outputs.version }}
+
+      - name: Package
+        shell: pwsh
+        run: ./build/package.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -Version ${{ steps.version.outputs.version }} -OutDir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VolumeWheel-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.publish.outputs.created }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: VolumeWheel-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Publish if this version has no release yet
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists: nothing to publish."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Release notes = the matching section of CHANGELOG.md (required).
+          awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section '## [$VERSION]'. Add one before bumping the version."
+            exit 1
+          fi
+          cat >> notes.md <<EOF
+
+          ---
+          **Install or update** (Windows PowerShell, no admin rights needed):
+          \`\`\`powershell
+          irm https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.ps1 | iex
+          \`\`\`
+          Or download \`VolumeWheel.exe\` below and double-click it.
+          EOF
+
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "VolumeWheel $VERSION" --notes-file notes.md
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+  verify-release:
+    name: Verify one-line install of the release
+    needs: [build, release]
+    if: needs.release.outputs.created == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install with the documented command (Windows PowerShell 5.1)
+        shell: powershell
+        env:
+          VOLUMEWHEEL_NO_LAUNCH: '1'
+        run: irm https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install.ps1 | iex
+
+      - name: Check the installation, start, uninstall
+        shell: pwsh
+        run: ./build/smoke-test.ps1 -ExpectedVersion ${{ needs.build.outputs.version }}

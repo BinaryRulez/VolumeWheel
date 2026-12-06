@@ -1,0 +1,25 @@
+<Project>
+  <!--
+    Single source of truth for the version.
+    Bumping <Version> on main (with a matching CHANGELOG.md section) publishes a new GitHub release.
+  -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Product>VolumeWheel</Product>
+    <Authors>BinaryRulez</Authors>
+    <Company>BinaryRulez</Company>
+    <Copyright>Copyright (c) 2026 BinaryRulez</Copyright>
+    <Description>Hold a mouse button or a key and turn the wheel to change the Windows volume.</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lets the .NET SDK build .NET Framework 4.8 code on any machine (CI included). -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
