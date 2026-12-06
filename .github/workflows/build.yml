@@ -24,9 +24,9 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
@@ -53,7 +53,7 @@ jobs:
         shell: pwsh
         run: ./build/package.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -Version ${{ steps.version.outputs.version }} -OutDir dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: VolumeWheel-${{ steps.version.outputs.version }}
           path: dist/
@@ -69,9 +69,9 @@ jobs:
     outputs:
       created: ${{ steps.publish.outputs.created }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: VolumeWheel-${{ needs.build.outputs.version }}
           path: dist
@@ -114,7 +114,7 @@ jobs:
     if: needs.release.outputs.created == 'true'
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install with the documented command (Windows PowerShell 5.1)
         shell: powershell
