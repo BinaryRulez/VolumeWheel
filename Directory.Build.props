@@ -4,7 +4,7 @@
     Bumping <Version> on main (with a matching CHANGELOG.md section) publishes a new GitHub release.
   -->
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>VolumeWheel</Product>
     <Authors>BinaryRulez</Authors>
     <Company>BinaryRulez</Company>

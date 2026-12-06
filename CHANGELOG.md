@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 **Releasing:** bump `<Version>` in `Directory.Build.props` and add a matching `## [x.y.z]` section below.
 When this reaches `main`, GitHub Actions builds, tests and publishes the release with this section as its notes.
 
+## [1.0.1] - 2026-12-06
+
+### Fixed
+- Installing or updating while an old PowerShell version of VolumeWheel is running now closes that script automatically, instead of asking you to quit it by hand.
+- The one-line installer shows short, readable messages instead of PowerShell error blocks.
+
 ## [1.0.0] - 2026-12-06
 
 First release as a compiled application. It replaces the earlier `VolumeWheel.bat` + PowerShell scripts and keeps all their features.

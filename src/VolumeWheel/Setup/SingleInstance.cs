@@ -27,14 +27,15 @@ namespace VolumeWheel.Setup
 
         /// <summary>
         /// Asks the running tray app (if any) to close and waits until it has.
-        /// Returns false if an instance is still running after <paramref name="timeout"/>
-        /// (typically an old PowerShell version, which does not listen to the exit event).
+        /// An old PowerShell version, which does not listen to the exit event, is stopped.
+        /// Returns false if an instance is still running after <paramref name="timeout"/>.
         /// </summary>
         public static bool StopRunningInstance(TimeSpan timeout)
         {
             using (var mutex = new Mutex(false, AppInfo.MutexName))
             {
                 var clock = Stopwatch.StartNew();
+                bool legacyStopped = false;
                 while (true)
                 {
                     if (TryAcquire(mutex, 0))
@@ -43,7 +44,12 @@ namespace VolumeWheel.Setup
                         return true;
                     }
                     if (clock.Elapsed > timeout) return false;
-                    Signal(AppInfo.ExitEventName);
+                    if (!Signal(AppInfo.ExitEventName) && !legacyStopped)
+                    {
+                        // The mutex is held but nobody listens: an old script version.
+                        LegacyScripts.StopAll();
+                        legacyStopped = true;
+                    }
                     if (TryAcquire(mutex, 250))
                     {
                         mutex.ReleaseMutex();

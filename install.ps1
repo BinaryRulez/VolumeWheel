@@ -36,9 +36,17 @@
                     Write-Host 'Look for its icon in the notification area. Right-click it for options.'
                 }
             }
-            2 { throw 'Another VolumeWheel (probably an old script version) is running. Quit it from its tray icon, then run this command again.' }
-            default { throw "The VolumeWheel installer failed (exit code $($process.ExitCode))." }
+            2 {
+                Write-Host 'Another VolumeWheel is running and could not be closed.' -ForegroundColor Red
+                Write-Host 'Quit it from its tray icon (right-click > Quit), then run this command again.' -ForegroundColor Red
+            }
+            default {
+                Write-Host "The VolumeWheel installer failed (exit code $($process.ExitCode))." -ForegroundColor Red
+            }
         }
+    }
+    catch {
+        Write-Host "VolumeWheel could not be installed: $($_.Exception.Message)" -ForegroundColor Red
     }
     finally {
         Remove-Item -LiteralPath $setup -Force -ErrorAction SilentlyContinue

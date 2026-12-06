@@ -46,8 +46,22 @@ function Get-RunValue {
 
 # ---------------------------------------------------------------- install
 if ($Exe) {
+    # Simulate an old PowerShell version: it holds the single-instance mutex and ignores the exit event.
+    $legacyScript = Join-Path $env:TEMP 'VolumeWheel-1.2.ps1'
+    Set-Content -Path $legacyScript -Encoding ascii -Value @'
+$mutex = New-Object System.Threading.Mutex($false, 'Local\VolumeWheel_SingleInstance')
+[void]$mutex.WaitOne()
+Start-Sleep -Seconds 600
+'@
+    $legacy = Start-Process -FilePath powershell.exe -WindowStyle Hidden -PassThru `
+        -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$legacyScript`"")
+    Start-Sleep -Seconds 4
+    Assert-True (-not $legacy.HasExited) 'simulated old script version is running'
+
     $code = Invoke-AndWait (Resolve-Path $Exe).Path @('--install', '--silent', '--no-launch')
     Assert-True ($code -eq 0) "installer exits with 0 (got $code)"
+    Assert-True ($legacy.WaitForExit(5000)) 'installer stopped the old script version'
+    Remove-Item $legacyScript -Force
 }
 
 Assert-True (Test-Path $installedExe) "exe installed in $installDir"
