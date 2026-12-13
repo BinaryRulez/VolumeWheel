@@ -20,11 +20,13 @@ namespace VolumeWheel.Tests
                 menu.Items.Add(pause);
                 menu.Items.Add(sub);
 
+                int disposed = 0;
+                foreach (ToolStripItem item in menu.Items) item.Disposed += (sender, e) => disposed++;
+
                 TrayApplicationContext.ClearItems(menu.Items);
 
                 Assert.Empty(menu.Items);
-                Assert.True(title.IsDisposed);
-                Assert.True(pause.IsDisposed);
+                Assert.Equal(4, disposed);
 
                 // Rebuilding and clearing again (as each menu click does) keeps working.
                 menu.Items.Add(new ToolStripMenuItem("Again"));
