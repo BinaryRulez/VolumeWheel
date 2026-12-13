@@ -70,6 +70,7 @@ namespace VolumeWheel.Tray
                 {
                     // A red bar along the bottom edge, visible even on a 16 px icon.
                     int bar = Math.Max(2, size / 8);
+                    g.SmoothingMode = SmoothingMode.None; // crisp edges: no half-transparent border pixels
                     using (var red = new SolidBrush(PausedBar))
                         g.FillRectangle(red, 0, size - bar, size, bar);
                 }
