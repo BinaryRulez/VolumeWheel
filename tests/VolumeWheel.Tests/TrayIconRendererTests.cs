@@ -47,6 +47,22 @@ namespace VolumeWheel.Tests
             }
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Draws_dimmed_text_and_a_red_bar_when_paused(bool muted)
+        {
+            using (var renderer = new TrayIconRenderer(32))
+            using (Bitmap bitmap = renderer.RenderBitmap(42, muted, paused: true))
+            {
+                Assert.Equal(0, CountPixels(bitmap, TrayIconRenderer.Gold));
+                Assert.Equal(0, CountPixels(bitmap, TrayIconRenderer.MutedGrey));
+                Assert.True(CountPixels(bitmap, TrayIconRenderer.TextColor(muted, true)) > 10, "no dimmed text");
+                Assert.Equal(TrayIconRenderer.PausedBar.ToArgb(), bitmap.GetPixel(0, 31).ToArgb());
+                Assert.Equal(TrayIconRenderer.Background.ToArgb(), bitmap.GetPixel(0, 0).ToArgb());
+            }
+        }
+
         static int CountPixels(Bitmap bitmap, Color color)
         {
             int count = 0;

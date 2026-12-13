@@ -60,5 +60,15 @@ namespace VolumeWheel.Tests
                 Assert.True(tooltip.Length <= 63, "Tooltip too long: " + tooltip);
             }
         }
+
+        [Fact]
+        public void Paused_tooltip_fits_the_notify_icon_limit()
+        {
+            foreach (Texts t in new[] { Texts.English, Texts.French })
+            {
+                string tooltip = string.Format(t.TooltipVolume, string.Format(t.Percent, 100) + " (" + t.Muted + ")") + "\n" + t.TooltipPaused;
+                Assert.True(tooltip.Length <= 63, "Tooltip too long: " + tooltip);
+            }
+        }
     }
 }

@@ -10,6 +10,7 @@ namespace VolumeWheel
     internal sealed class Texts
     {
         // ----- Menu -----
+        public string MenuPause { get; private set; }
         public string MenuTrigger { get; private set; }          // {0} = trigger label
         public string MenuStep { get; private set; }             // {0} = step
         public string MenuLanguage { get; private set; }
@@ -33,11 +34,13 @@ namespace VolumeWheel
         public string Muted { get; private set; }
         public string NoAudioDevice { get; private set; }
         public string TooltipUsage { get; private set; }         // {0} = trigger, {1} = step
+        public string TooltipPaused { get; private set; }
         public string Welcome { get; private set; }              // {0} = trigger
 
         // ----- Messages -----
         public string AlreadyRunningOldVersion { get; private set; }
         public string HookFailed { get; private set; }
+        public string ResumeFailed { get; private set; }
         public string InstallFailed { get; private set; }        // {0} = error
         public string UninstallConfirm { get; private set; }
         public string UninstallDone { get; private set; }
@@ -48,6 +51,7 @@ namespace VolumeWheel
 
         public static readonly Texts English = new Texts
         {
+            MenuPause = "Pause shortcut",
             MenuTrigger = "Hold: {0}",
             MenuStep = "Volume step: {0}",
             MenuLanguage = "Language",
@@ -69,10 +73,12 @@ namespace VolumeWheel
             Muted = "muted",
             NoAudioDevice = "no audio device",
             TooltipUsage = "{0} + wheel, step {1}",
+            TooltipPaused = "Shortcut paused",
             Welcome = "Hold “{0}” and turn the mouse wheel to change the volume.\nRight-click this icon for options.",
 
             AlreadyRunningOldVersion = "Another VolumeWheel instance (probably an older script version) is already running.\n\nQuit it from its tray icon (right-click > Quit), then try again.",
             HookFailed = "VolumeWheel could not watch the mouse and will close.",
+            ResumeFailed = "VolumeWheel could not watch the mouse again. The shortcut stays paused.",
             InstallFailed = "VolumeWheel could not be installed.\n\n{0}",
             UninstallConfirm = "Uninstall VolumeWheel?\n\nThe program, its shortcut, its settings and its automatic start will be removed.",
             UninstallDone = "VolumeWheel has been uninstalled.",
@@ -84,6 +90,7 @@ namespace VolumeWheel
 
         public static readonly Texts French = new Texts
         {
+            MenuPause = "Mettre le raccourci en pause",
             MenuTrigger = "Touche à maintenir : {0}",
             MenuStep = "Pas du volume : {0}",
             MenuLanguage = "Langue",
@@ -105,10 +112,12 @@ namespace VolumeWheel
             Muted = "muet",
             NoAudioDevice = "aucun périphérique audio",
             TooltipUsage = "{0} + molette, pas {1}",
+            TooltipPaused = "Raccourci en pause",
             Welcome = "Maintenez « {0} » et tournez la molette pour régler le volume.\nClic droit sur cette icône pour les options.",
 
             AlreadyRunningOldVersion = "Une autre instance de VolumeWheel (sans doute une ancienne version script) est déjà lancée.\n\nQuittez-la depuis son icône (clic droit > Quitter), puis réessayez.",
             HookFailed = "VolumeWheel n'a pas pu surveiller la souris et va se fermer.",
+            ResumeFailed = "VolumeWheel n'a pas pu surveiller la souris à nouveau. Le raccourci reste en pause.",
             InstallFailed = "VolumeWheel n'a pas pu être installé.\n\n{0}",
             UninstallConfirm = "Désinstaller VolumeWheel ?\n\nLe programme, son raccourci, ses réglages et son démarrage automatique seront supprimés.",
             UninstallDone = "VolumeWheel a été désinstallé.",
