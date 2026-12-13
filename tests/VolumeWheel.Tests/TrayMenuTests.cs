@@ -24,7 +24,7 @@ namespace VolumeWheel.Tests
 
                 Assert.Empty(menu.Items);
                 Assert.True(title.IsDisposed);
-                Assert.True(sub.IsDisposed);
+                Assert.True(pause.IsDisposed);
 
                 // Rebuilding and clearing again (as each menu click does) keeps working.
                 menu.Items.Add(new ToolStripMenuItem("Again"));
