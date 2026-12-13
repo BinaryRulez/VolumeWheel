@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 **Releasing:** bump `<Version>` in `Directory.Build.props` and add a matching `## [x.y.z]` section below.
 When this reaches `main`, GitHub Actions builds, tests and publishes the release with this section as its notes.
 
+## [1.1.0] - 2026-12-13
+
+### Added
+- **Pause shortcut** in the tray menu. While it is checked, VolumeWheel stops watching the mouse: clicks, drags and the wheel reach applications exactly as if it were not running (handy in games). Click it again to resume. The icon is dimmed with a red bar and the tooltip says so while paused.
+- The pause is not remembered: VolumeWheel always starts with the shortcut active.
+
 ## [1.0.1] - 2026-12-06
 
 ### Fixed

@@ -6,12 +6,17 @@ using VolumeWheel.Native;
 
 namespace VolumeWheel.Tray
 {
-    /// <summary>Draws the tray icon: the volume percentage in gold on black (grey when muted).</summary>
+    /// <summary>
+    /// Draws the tray icon: the volume percentage in gold on black (grey when muted),
+    /// in a darker shade above a red bar while the shortcut is paused.
+    /// </summary>
     internal sealed class TrayIconRenderer : IDisposable
     {
         public static readonly Color Background = Color.Black;
         public static readonly Color Gold = Color.FromArgb(255, 215, 0);
         public static readonly Color MutedGrey = Color.FromArgb(110, 110, 110);
+        public static readonly Color PausedGold = Color.FromArgb(120, 100, 0);
+        public static readonly Color PausedMutedGrey = Color.FromArgb(60, 60, 60);
 
         readonly int size;
         readonly FontFamily fontFamily;
@@ -32,12 +37,13 @@ namespace VolumeWheel.Tray
         public int Size => size;
 
         /// <param name="percent">Volume in percent, or a negative value when there is no audio device ("?").</param>
-        public Bitmap RenderBitmap(int percent, bool muted)
+        /// <param name="paused">The shortcut is paused: the number is dimmed and a red bar is drawn at the bottom.</param>
+        public Bitmap RenderBitmap(int percent, bool muted, bool paused = false)
         {
             var bitmap = new Bitmap(size, size);
             using (Graphics g = Graphics.FromImage(bitmap))
             using (var path = new GraphicsPath())
-            using (var brush = new SolidBrush(muted ? MutedGrey : Gold))
+            using (var brush = new SolidBrush(TextColor(muted, paused)))
             {
                 g.Clear(Background);
                 g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -59,15 +65,29 @@ namespace VolumeWheel.Tray
                     }
                 }
                 g.FillPath(brush, path);
+
+                if (paused)
+                {
+                    // A red bar along the bottom edge, visible even on a 16 px icon.
+                    int bar = Math.Max(2, size / 8);
+                    g.SmoothingMode = SmoothingMode.None; // crisp edges: no half-transparent border pixels
+                    using (var red = new SolidBrush(PausedBar))
+                        g.FillRectangle(red, 0, size - bar, size, bar);
+                }
             }
             return bitmap;
         }
 
+        public static readonly Color PausedBar = Color.FromArgb(220, 40, 40);
+
+        public static Color TextColor(bool muted, bool paused) =>
+            paused ? (muted ? PausedMutedGrey : PausedGold) : (muted ? MutedGrey : Gold);
+
         /// <summary>Renders the icon and assigns it to <paramref name="notifyIcon"/>, freeing the previous one.</summary>
-        public void Apply(NotifyIcon notifyIcon, int percent, bool muted)
+        public void Apply(NotifyIcon notifyIcon, int percent, bool muted, bool paused = false)
         {
             IntPtr handle;
-            using (Bitmap bitmap = RenderBitmap(percent, muted))
+            using (Bitmap bitmap = RenderBitmap(percent, muted, paused))
                 handle = bitmap.GetHicon();
 
             Icon icon = Icon.FromHandle(handle);

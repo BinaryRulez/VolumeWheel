@@ -30,6 +30,7 @@ All options are in the tray icon menu (right-click the icon):
 
 | Menu | What it does |
 | --- | --- |
+| **Pause shortcut** | Turns the shortcut off until you click it again (for games, for example). The icon is dimmed with a red bar while paused. Not kept after a restart |
 | **Hold: …** | The button or key to hold while turning the wheel |
 | **Volume step: …** | How much the volume changes per wheel notch (1 to 10) |
 | **Language** | System default, English or Français |

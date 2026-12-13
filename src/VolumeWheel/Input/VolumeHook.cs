@@ -64,9 +64,14 @@ namespace VolumeWheel.Input
         public bool Install()
         {
             if (hookHandle != IntPtr.Zero) return true;
+            state = GestureState.Idle;
+            wheelAccumulator = 0;
             hookHandle = SetWindowsHookEx(WH_MOUSE_LL, callback, GetModuleHandle(null), 0);
             return hookHandle != IntPtr.Zero;
         }
+
+        /// <summary>True while the hook is installed. Removing it (pause) lets every mouse event through untouched.</summary>
+        public bool IsInstalled => hookHandle != IntPtr.Zero;
 
         public void Dispose()
         {

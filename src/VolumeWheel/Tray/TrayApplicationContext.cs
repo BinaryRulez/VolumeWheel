@@ -29,6 +29,7 @@ namespace VolumeWheel.Tray
         string lastState;
         bool checkingForUpdates;
         bool shutDown;
+        bool paused; // not saved: the shortcut is active again at the next start
 
         public TrayApplicationContext(Settings settings, bool startedAtLogon, EventWaitHandle exitEvent, EventWaitHandle showEvent)
         {
@@ -79,6 +80,9 @@ namespace VolumeWheel.Tray
             menu.Items.Add(new ToolStripMenuItem(AppInfo.Name + " " + AppInfo.VersionText) { Enabled = false });
             menu.Items.Add(new ToolStripSeparator());
 
+            menu.Items.Add(new ToolStripMenuItem(T.MenuPause, null, (s, e) => TogglePause()) { Checked = paused });
+            menu.Items.Add(new ToolStripSeparator());
+
             var triggerMenu = new ToolStripMenuItem(string.Format(T.MenuTrigger, settings.Trigger.Label(T)));
             foreach (Trigger trigger in TriggerExtensions.All)
             {
@@ -126,6 +130,33 @@ namespace VolumeWheel.Tray
             {
                 Checked = settings.Language == language,
             });
+        }
+
+        /// <summary>
+        /// Pause removes the mouse hook entirely, so clicks, drags and the wheel reach applications
+        /// exactly as if VolumeWheel were not running (useful in games). Resume installs it again.
+        /// </summary>
+        void TogglePause()
+        {
+            if (paused)
+            {
+                if (!hook.Install())
+                {
+                    ShowMessage(T.ResumeFailed, MessageBoxIcon.Warning);
+                    return;
+                }
+                paused = false;
+            }
+            else
+            {
+                hook.Dispose();
+                paused = true;
+            }
+            menu.BeginInvoke((Action)(() =>
+            {
+                BuildMenu();
+                RefreshTray(force: true);
+            }));
         }
 
         void SetTrigger(Trigger trigger)
@@ -181,17 +212,17 @@ namespace VolumeWheel.Tray
             bool hasDevice = SystemVolume.TryGetState(out percent, out muted);
             if (!hasDevice) percent = -1;
 
-            string state = percent + "|" + muted;
+            string state = percent + "|" + muted + "|" + paused;
             if (!force && state == lastState) return;
             lastState = state;
 
-            renderer.Apply(notifyIcon, percent, muted);
+            renderer.Apply(notifyIcon, percent, muted, paused);
 
             string volume = !hasDevice
                 ? T.NoAudioDevice
                 : string.Format(T.Percent, percent) + (muted ? " (" + T.Muted + ")" : "");
             string tooltip = string.Format(T.TooltipVolume, volume) + "\n" +
-                             string.Format(T.TooltipUsage, settings.Trigger.Label(T), settings.Step);
+                             (paused ? T.TooltipPaused : string.Format(T.TooltipUsage, settings.Trigger.Label(T), settings.Step));
             notifyIcon.Text = tooltip.Length > TooltipMaxLength ? tooltip.Substring(0, TooltipMaxLength) : tooltip;
         }
 
