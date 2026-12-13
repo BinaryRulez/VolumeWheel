@@ -74,8 +74,7 @@ namespace VolumeWheel.Tray
 
         void BuildMenu()
         {
-            foreach (ToolStripItem old in menu.Items) old.Dispose();
-            menu.Items.Clear();
+            ClearItems(menu.Items);
 
             menu.Items.Add(new ToolStripMenuItem(AppInfo.Name + " " + AppInfo.VersionText) { Enabled = false });
             menu.Items.Add(new ToolStripSeparator());
@@ -122,6 +121,18 @@ namespace VolumeWheel.Tray
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(new ToolStripMenuItem(T.MenuUninstall, null, (s, e) => Uninstall()));
             menu.Items.Add(new ToolStripMenuItem(T.MenuQuit, null, (s, e) => Quit()));
+        }
+
+        /// <summary>
+        /// Removes and disposes every item. Disposing an item also removes it from its menu, so the
+        /// items are copied first: disposing them while enumerating the collection would throw.
+        /// </summary>
+        internal static void ClearItems(ToolStripItemCollection items)
+        {
+            var old = new ToolStripItem[items.Count];
+            items.CopyTo(old, 0);
+            items.Clear();
+            foreach (ToolStripItem item in old) item.Dispose();
         }
 
         void AddLanguage(ToolStripMenuItem parent, LanguageSetting language, string label)

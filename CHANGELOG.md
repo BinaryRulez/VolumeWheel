@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 **Releasing:** bump `<Version>` in `Directory.Build.props` and add a matching `## [x.y.z]` section below.
 When this reaches `main`, GitHub Actions builds, tests and publishes the release with this section as its notes.
 
+## [1.1.1] - 2026-12-13
+
+### Fixed
+- Clicking a tray menu option (pause, key to hold, step, language) no longer crashes with "Collection was modified". The menu is now rebuilt safely after each change.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
