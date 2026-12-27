@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using BinaryRulez;
 using VolumeWheel.Audio;
 using VolumeWheel.Input;
 using VolumeWheel.Setup;
@@ -25,9 +26,9 @@ namespace VolumeWheel.Tray
         readonly VolumeHook hook;
         readonly TrayIconRenderer renderer = new TrayIconRenderer();
 
-        ToolStripMenuItem updateItem;
+        readonly UpdateMenu updates;
+
         string lastState;
-        bool checkingForUpdates;
         bool shutDown;
         bool paused; // not saved: the shortcut is active again at the next start
 
@@ -41,6 +42,7 @@ namespace VolumeWheel.Tray
             hook = new VolumeHook(SystemVolume.Change) { Step = settings.Step, Trigger = settings.Trigger };
             menu = new ContextMenuStrip();
             notifyIcon = new NotifyIcon { ContextMenuStrip = menu };
+            updates = new UpdateMenu(notifyIcon, AppInfo.Name, AppInfo.Version, FindUpdate, () => T == Texts.French);
             timer = new System.Windows.Forms.Timer { Interval = RefreshIntervalMilliseconds };
             timer.Tick += (s, e) => OnTick();
         }
@@ -111,11 +113,7 @@ namespace VolumeWheel.Tray
             menu.Items.Add(languageMenu);
 
             menu.Items.Add(new ToolStripSeparator());
-            updateItem = new ToolStripMenuItem(checkingForUpdates ? T.MenuCheckingForUpdates : T.MenuCheckForUpdates, null, (s, e) => CheckForUpdates())
-            {
-                Enabled = !checkingForUpdates,
-            };
-            menu.Items.Add(updateItem);
+            updates.AddTo(menu.Items);
             menu.Items.Add(new ToolStripMenuItem(T.MenuProjectPage, null, (s, e) => OpenProjectPage()));
 
             menu.Items.Add(new ToolStripSeparator());
@@ -239,61 +237,17 @@ namespace VolumeWheel.Tray
 
         void ShowWelcome()
         {
-            notifyIcon.ShowBalloonTip(4000, AppInfo.Name + " " + AppInfo.VersionText,
-                string.Format(T.Welcome, settings.Trigger.Label(T)), ToolTipIcon.Info);
+            updates.Notify(AppInfo.Name + " " + AppInfo.VersionText, string.Format(T.Welcome, settings.Trigger.Label(T)));
         }
 
         // ---------------------------------------------------------------- actions
 
-        async void CheckForUpdates()
+        static AppUpdate FindUpdate()
         {
-            if (checkingForUpdates) return;
-            checkingForUpdates = true;
-            updateItem.Text = T.MenuCheckingForUpdates;
-            updateItem.Enabled = false;
-            try
-            {
-                GitHubRelease release;
-                try
-                {
-                    release = await Task.Run(() => Updater.GetLatestRelease());
-                }
-                catch (Exception ex)
-                {
-                    ShowMessage(string.Format(T.UpdateCheckFailed, ex.Message), MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (!Updater.IsNewer(release.Version, AppInfo.Version))
-                {
-                    ShowMessage(string.Format(T.UpToDate, AppInfo.VersionText), MessageBoxIcon.Information);
-                    return;
-                }
-
-                string question = string.Format(T.UpdateAvailable, release.Version.ToString(3), AppInfo.VersionText);
-                if (MessageBox.Show(question, AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-                    return;
-
-                try
-                {
-                    string installer = await Task.Run(() => Updater.Download(release));
-                    // The new version closes this one through the exit event, installs itself and starts.
-                    Installer.Launch(installer, "--install");
-                }
-                catch (Exception ex)
-                {
-                    ShowMessage(string.Format(T.UpdateDownloadFailed, ex.Message), MessageBoxIcon.Warning);
-                }
-            }
-            finally
-            {
-                checkingForUpdates = false;
-                if (!shutDown && !updateItem.IsDisposed)
-                {
-                    updateItem.Text = T.MenuCheckForUpdates;
-                    updateItem.Enabled = true;
-                }
-            }
+            GitHubRelease release = Updater.GetLatestRelease();
+            if (!Updater.IsNewer(release.Version, AppInfo.Version)) return null;
+            // The new version closes this one through the exit event, installs itself and starts.
+            return new AppUpdate(release.Version, () => Installer.Launch(Updater.Download(release), "--install"));
         }
 
         static void OpenProjectPage()
@@ -344,6 +298,7 @@ namespace VolumeWheel.Tray
                 Shutdown();
                 timer.Dispose();
                 notifyIcon.Dispose();
+                updates.Dispose();
                 menu.Dispose();
                 renderer.Dispose();
             }

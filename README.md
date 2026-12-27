@@ -34,7 +34,8 @@ All options are in the tray icon menu (right-click the icon):
 | **Hold: …** | The button or key to hold while turning the wheel |
 | **Volume step: …** | How much the volume changes per wheel notch (1 to 10) |
 | **Language** | System default, English or Français |
-| **Check for updates…** | Installs the latest release, if there is one |
+| **Check for updates** | If there is a newer release, click the notification to install it |
+| **Install update x.y.z** | The same, later. Only there when an update has been found |
 | **Project page** | Opens this page |
 | **Uninstall…** | Removes VolumeWheel completely |
 | **Quit** | Closes VolumeWheel. It will not start with your next session until you start it again |
@@ -63,7 +64,7 @@ Either way, VolumeWheel:
 
 Use any of these:
 
-- tray menu > **Check for updates…**
+- tray menu > **Check for updates**, then click the notification, or later **Install update x.y.z**
 - run the install command again,
 - download and double-click a newer `VolumeWheel.exe`.
 
@@ -84,7 +85,7 @@ This removes the program, its shortcut, its settings and its automatic start.
 - **Mouse-button triggers delay the press slightly.** VolumeWheel waits to see whether you turn the wheel, move the mouse or release the button before passing the press on. On the desktop you will not notice it. In games that use a held button (for example right-click to aim), choose **Alt** or **Shift**, or quit VolumeWheel while playing.
 - **With Shift,** Shift + wheel no longer scrolls horizontally.
 - **Windows running as administrator** (Task Manager, for example) do not let a normal app see the mouse. Hold + wheel does nothing over them, and the button works normally there.
-- **Network.** VolumeWheel only goes online when you choose *Check for updates…*. It then asks the GitHub API for the latest release.
+- **Network.** VolumeWheel only goes online when you choose *Check for updates* or *Install update*. It then asks the GitHub API for the latest release.
 
 ### Command line
 

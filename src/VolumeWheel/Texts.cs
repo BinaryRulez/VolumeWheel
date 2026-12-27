@@ -15,8 +15,6 @@ namespace VolumeWheel
         public string MenuStep { get; private set; }             // {0} = step
         public string MenuLanguage { get; private set; }
         public string LanguageSystem { get; private set; }
-        public string MenuCheckForUpdates { get; private set; }
-        public string MenuCheckingForUpdates { get; private set; }
         public string MenuProjectPage { get; private set; }
         public string MenuUninstall { get; private set; }
         public string MenuQuit { get; private set; }
@@ -44,10 +42,6 @@ namespace VolumeWheel
         public string InstallFailed { get; private set; }        // {0} = error
         public string UninstallConfirm { get; private set; }
         public string UninstallDone { get; private set; }
-        public string UpToDate { get; private set; }             // {0} = version
-        public string UpdateAvailable { get; private set; }      // {0} = new version, {1} = current version
-        public string UpdateCheckFailed { get; private set; }    // {0} = error
-        public string UpdateDownloadFailed { get; private set; } // {0} = error
 
         public static readonly Texts English = new Texts
         {
@@ -56,8 +50,6 @@ namespace VolumeWheel
             MenuStep = "Volume step: {0}",
             MenuLanguage = "Language",
             LanguageSystem = "System default",
-            MenuCheckForUpdates = "Check for updates…",
-            MenuCheckingForUpdates = "Checking for updates…",
             MenuProjectPage = "Project page",
             MenuUninstall = "Uninstall…",
             MenuQuit = "Quit",
@@ -82,10 +74,6 @@ namespace VolumeWheel
             InstallFailed = "VolumeWheel could not be installed.\n\n{0}",
             UninstallConfirm = "Uninstall VolumeWheel?\n\nThe program, its shortcut, its settings and its automatic start will be removed.",
             UninstallDone = "VolumeWheel has been uninstalled.",
-            UpToDate = "You already have the latest version ({0}).",
-            UpdateAvailable = "VolumeWheel {0} is available (you have {1}).\n\nInstall it now?",
-            UpdateCheckFailed = "Could not check for updates.\n\n{0}",
-            UpdateDownloadFailed = "Could not download the update.\n\n{0}",
         };
 
         public static readonly Texts French = new Texts
@@ -95,8 +83,6 @@ namespace VolumeWheel
             MenuStep = "Pas du volume : {0}",
             MenuLanguage = "Langue",
             LanguageSystem = "Langue du système",
-            MenuCheckForUpdates = "Rechercher des mises à jour…",
-            MenuCheckingForUpdates = "Recherche de mises à jour…",
             MenuProjectPage = "Page du projet",
             MenuUninstall = "Désinstaller…",
             MenuQuit = "Quitter",
@@ -121,10 +107,6 @@ namespace VolumeWheel
             InstallFailed = "VolumeWheel n'a pas pu être installé.\n\n{0}",
             UninstallConfirm = "Désinstaller VolumeWheel ?\n\nLe programme, son raccourci, ses réglages et son démarrage automatique seront supprimés.",
             UninstallDone = "VolumeWheel a été désinstallé.",
-            UpToDate = "Vous avez déjà la dernière version ({0}).",
-            UpdateAvailable = "VolumeWheel {0} est disponible (vous avez la {1}).\n\nL'installer maintenant ?",
-            UpdateCheckFailed = "Impossible de rechercher les mises à jour.\n\n{0}",
-            UpdateDownloadFailed = "Impossible de télécharger la mise à jour.\n\n{0}",
         };
 
         /// <summary>Texts currently used by the whole app.</summary>
