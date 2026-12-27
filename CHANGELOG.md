@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 **Releasing:** bump `<Version>` in `Directory.Build.props` and add a matching `## [x.y.z]` section below.
 When this reaches `main`, GitHub Actions builds, tests and publishes the release with this section as its notes.
 
+## [1.2.0] - 2026-12-27
+
+### Changed
+- Updates work the same way as in the other BinaryRulez apps. When one is found, click the notification to install it.
+- Too late to click? *Install update x.y.z* stays in the right-click menu, next to *Check for updates*.
+- If the update has been withdrawn in the meantime, a message says so and the menu entry goes away.
+
 ## [1.1.1] - 2026-12-13
 
 ### Fixed
