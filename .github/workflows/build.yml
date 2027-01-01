@@ -1,43 +1,52 @@
 name: Build
 
-# Every push and pull request: build, unit tests, install/start/uninstall smoke test.
-# On main, when <Version> in Directory.Build.props has no release yet: publish the release,
-# then check that the one-line PowerShell install works with it.
+# Pull request: a quick build and test. What passes is kept.
+# Merge: when Directory.Build.props holds a version that has no release yet, what the pull request has built and tested is published as it is (.github/plan.sh).
 
 on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', LICENSE]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+      run: ${{ steps.plan.outputs.run }}
+      todo: ${{ steps.plan.outputs.todo }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/plan.sh Directory.Build.props release-windows
+
   build:
     name: Build and test
+    needs: plan
+    if: contains(needs.plan.outputs.todo, 'release-windows')
     runs-on: windows-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
-
-      - name: Read version
-        id: version
-        shell: pwsh
-        run: |
-          $version = (dotnet msbuild src/VolumeWheel/VolumeWheel.csproj -getProperty:Version).Trim()
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version '$version' in Directory.Build.props" }
-          "version=$version" >> $env:GITHUB_OUTPUT
-          Write-Host "Version $version"
 
       - name: Build
         run: dotnet build VolumeWheel.sln --configuration Release
@@ -47,25 +56,27 @@ jobs:
 
       - name: Smoke test (install, start, uninstall)
         shell: pwsh
-        run: ./build/smoke-test.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -ExpectedVersion ${{ steps.version.outputs.version }}
+        run: ./build/smoke-test.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -ExpectedVersion ${{ needs.plan.outputs.version }}
 
       - name: Package
         shell: pwsh
-        run: ./build/package.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -Version ${{ steps.version.outputs.version }} -OutDir dist
+        run: ./build/package.ps1 -Exe src/VolumeWheel/bin/Release/net48/VolumeWheel.exe -Version ${{ needs.plan.outputs.version }} -OutDir dist
 
       - uses: actions/upload-artifact@v7
         with:
-          name: VolumeWheel-${{ steps.version.outputs.version }}
+          name: release-windows
           path: dist/
           if-no-files-found: error
 
   release:
     name: Publish release
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [plan, build]
+    # The build is skipped when the pull request has done it.
+    if: "!cancelled() && !failure() && needs.plan.outputs.publish == 'true'"
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     outputs:
       created: ${{ steps.publish.outputs.created }}
     steps:
@@ -73,14 +84,16 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: VolumeWheel-${{ needs.build.outputs.version }}
+          name: release-windows
           path: dist
+          run-id: ${{ contains(needs.plan.outputs.todo, 'release-windows') && github.run_id || needs.plan.outputs.run }}
+          github-token: ${{ github.token }}
 
       - name: Publish if this version has no release yet
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           tag="v$VERSION"
           if gh release view "$tag" > /dev/null 2>&1; then
@@ -110,8 +123,8 @@ jobs:
 
   verify-release:
     name: Verify one-line install of the release
-    needs: [build, release]
-    if: needs.release.outputs.created == 'true'
+    needs: [plan, release]
+    if: "!cancelled() && needs.release.outputs.created == 'true'"
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -124,4 +137,4 @@ jobs:
 
       - name: Check the installation, start, uninstall
         shell: pwsh
-        run: ./build/smoke-test.ps1 -ExpectedVersion ${{ needs.build.outputs.version }}
+        run: ./build/smoke-test.ps1 -ExpectedVersion ${{ needs.plan.outputs.version }}
